@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SCHEDULE // 2026.06.21</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+JP:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #222222;
+    --accent: #e8e8e8;
+    --dim: #444444;
+    --muted: #2a2a2a;
+    --text: #cccccc;
+    --rule: #1a1a1a;
+    --green: #4aff91;
+    --amber: #ffb347;
+    --blue: #7eb8ff;
+    --pink: #ff7eb8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', 'Noto Sans JP', monospace;
+    min-height: 100vh;
+    padding: 0 0 80px 0;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 28px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .date-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+  .title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .progress-wrap {
+    text-align: right;
+  }
+  .progress-pct {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .progress-label {
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+    margin-top: 2px;
+  }
+  .progress-bar-bg {
+    height: 2px;
+    background: var(--muted);
+    margin-top: 10px;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--green);
+    transition: width 0.5s ease;
+  }
+
+  /* RULES */
+  .rules-section {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  .rule-chip {
+    flex: 1;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .rule-num {
+    font-size: 8px;
+    color: var(--dim);
+    letter-spacing: 0.2em;
+    margin-bottom: 4px;
+  }
+  .rule-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    padding: 0 20px;
+  }
+
+  .block {
+    display: grid;
+    grid-template-columns: 56px 1px 1fr;
+    gap: 0 14px;
+    margin-bottom: 0;
+  }
+
+  .block-time {
+    padding-top: 18px;
+    text-align: right;
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    font-family: 'Space Mono', monospace;
+  }
+  .block-time.active { color: var(--green); }
+
+  .block-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 18px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dim);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .dot.done { background: var(--green); border-color: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot.active { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 6px var(--amber); animation: pulse 1.5s infinite; }
+  .dot.pending { background: transparent; border-color: var(--dim); }
+  .line {
+    flex: 1;
+    width: 1px;
+    background: var(--border);
+    min-height: 24px;
+    margin-top: 4px;
+  }
+  .line.done { background: var(--green); opacity: 0.4; }
+  .line.active { background: linear-gradient(to bottom, var(--amber), var(--border)); opacity: 0.6; }
+  .line-end { display: none; }
+
+  .block-content {
+    padding: 14px 0 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .block:last-child .block-content { border-bottom: none; }
+
+  .block-tag {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .block-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: 'Noto Sans JP', sans-serif;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .block-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .action-pill {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+    font-family: 'Space Mono', monospace;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .action-pill.done-pill {
+    background: rgba(74, 255, 145, 0.08);
+    border-color: rgba(74, 255, 145, 0.3);
+    color: var(--green);
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+  .action-pill.pending-pill {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .action-pill.pending-pill:active {
+    background: var(--muted);
+  }
+
+  .block-psych {
+    font-size: 10px;
+    color: var(--dim);
+    line-height: 1.6;
+    margin-top: 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    border-left: 2px solid var(--muted);
+    padding-left: 8px;
+  }
+
+  .phase-header {
+    padding: 20px 20px 8px;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  /* color themes per phase */
+  .phase-morning .dot.active, .phase-morning .dot.done { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 6px var(--blue); }
+  .phase-morning .line.done { background: var(--blue); }
+  .phase-practice .dot.active, .phase-practice .dot.done { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .phase-practice .line.done { background: var(--amber); }
+  .phase-free .dot.active, .phase-free .dot.done { background: var(--green); border-color: var(--green); box-shadow: 0 0 6px var(--green); }
+  .phase-free .line.done { background: var(--green); }
+  .phase-work .dot.active, .phase-work .dot.done { background: var(--pink); border-color: var(--pink); box-shadow: 0 0 6px var(--pink); }
+  .phase-work .line.done { background: var(--pink); }
+  .phase-night .dot.active, .phase-night .dot.done { background: #aa88ff; border-color: #aa88ff; box-shadow: 0 0 6px #aa88ff; }
+  .phase-night .line.done { background: #aa88ff; }
+
+  /* CANDLE MODE */
+  .candle-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0d0800;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .candle-overlay.show { display: flex; }
+  .candle-flame {
+    font-size: 64px;
+    animation: flicker 2s infinite alternate;
+  }
+  .candle-text {
+    font-size: 12px;
+    color: #8b6914;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .candle-time {
+    font-size: 32px;
+    color: #c8941a;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+  }
+  .candle-exit {
+    font-size: 9px;
+    color: #4a3308;
+    letter-spacing: 0.2em;
+    margin-top: 20px;
+    cursor: pointer;
+    border: 1px solid #2a1e05;
+    padding: 8px 16px;
+  }
+
+  /* SAVE BAR */
+  .save-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 20;
+  }
+  .btn {
+    flex: 1;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .btn:active { background: var(--border); }
+  .btn.primary {
+    background: rgba(74,255,145,0.1);
+    border-color: rgba(74,255,145,0.3);
+    color: var(--green);
+  }
+  .btn.danger {
+    background: rgba(255,80,80,0.08);
+    border-color: rgba(255,80,80,0.2);
+    color: #ff6060;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    padding: 8px 16px;
+    border-radius: 3px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 30;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  @keyframes flicker {
+    0% { transform: scale(1) rotate(-1deg); opacity: 0.9; }
+    100% { transform: scale(1.05) rotate(1deg); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CANDLE MODE -->
+<div class="candle-overlay" id="candleOverlay">
+  <div class="candle-flame">🕯️</div>
+  <div class="candle-text">CANDLE TIME</div>
+  <div class="candle-time" id="candleTime">--:--</div>
+  <div class="candle-exit" onclick="exitCandle()">EXIT</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="date-label">2026.06.21 // SUN</div>
+      <div class="title">DAILY SCHEDULE</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-pct" id="pctText">0%</div>
+      <div class="progress-label">DONE</div>
+    </div>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- RULES -->
+<div class="rules-section">
+  <div class="rule-chip">
+    <div class="rule-num">R-01</div>
+    <div class="rule-text">切替即応</div>
+  </div>
+  <div class="rule-chip">
+    <div class="rule-num">R-02</div>
+    <div class="rule-text">時間厳守</div>
+  </div>
+  <div class="rule-chip">
+    <div class="rule-num">R-03</div>
+    <div class="rule-text">夜は鎮静</div>
+  </div>
+</div>
+
+<!-- PSYCHOLOGY NOTE -->
+<div style="padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--surface);">
+  <div style="font-size: 8px; letter-spacing: 0.2em; color: var(--dim); margin-bottom: 6px;">// PSYCHOLOGY</div>
+  <div style="font-size: 10px; color: var(--dim); font-family: 'Noto Sans JP', sans-serif; line-height: 1.7;">
+    今日の構造：<span style="color: var(--accent);">回復→集中→移行→稼働→鎮静</span>の5フェーズ。<br>
+    午前のフリー時間は前頭前野を休ませるデフォルトモードネットワーク活性期。創造性・記憶統合に有効。<br>
+    練習〜バイトの連続稼働は<span style="color: var(--amber);">認知資源の枯渇</span>リスクあり。移行時の10〜15分バッファが切替コストを削減する。<br>
+    キャンドルタイムは交感神経から副交感神経への<span style="color: #aa88ff;">スイッチ儀式</span>として機能。
+  </div>
+</div>
+
+<!-- PHASE: MORNING -->
+<div class="phase-header">// PHASE 01 ── MORNING RECOVERY</div>
+<div class="timeline">
+
+  <div class="block phase-morning" data-phase="morning">
+    <div class="block-time" id="t-morning">~10:45</div>
+    <div class="block-line">
+      <div class="dot pending" id="dot-morning"></div>
+      <div class="line" id="line-morning"></div>
+    </div>
+    <div class="block-content">
+      <div class="block-tag">FREE TIME</div>
+      <div class="block-label">読書 / ゲーム</div>
+      <div class="block-psych">脳を強制せず自然放電。デフォルトモード活性。</div>
+      <div class="block-actions" id="actions-morning">
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'morning',0)">好きに過ごす</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'morning',1)">デバイス制限なし</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="block phase-morning" data-phase="prep1">
+    <div class="block-time">10:45</div>
+    <div class="block-line">
+      <div class="dot pending" id="dot-prep1"></div>
+      <div class="line" id="line-prep1"></div>
+    </div>
+    <div class="block-content">
+      <div class="block-tag">PREPARE</div>
+      <div class="block-label">練習の準備</div>
+      <div class="block-psych">出発25分前。準備バッファで焦りゼロ。</div>
+      <div class="block-actions" id="actions-prep1">
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'prep1',0)">装備確認</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'prep1',1)">着替え完了</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'prep1',2)">飲水確保</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="block phase-morning" data-phase="depart">
+    <div class="block-time">11:10</div>
+    <div class="block-line">
+      <div class="dot pending" id="dot-depart"></div>
+      <div class="line" id="line-depart"></div>
+    </div>
+    <div class="block-content">
+      <div class="block-tag">DEPART</div>
+      <div class="block-label">出発</div>
+      <div class="block-psych">移動中は精神的ウォームアップ期間として活用。</div>
+      <div class="block-actions" id="actions-depart">
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'depart',0)">家を出る</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'depart',1)">施錠確認</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PHASE: PRACTICE -->
+<div class="phase-header">// PHASE 02 ── PRACTICE</div>
+<div class="timeline">
+
+  <div class="block phase-practice" data-phase="practice">
+    <div class="block-time">12:00</div>
+    <div class="block-line">
+      <div class="dot pending" id="dot-practice"></div>
+      <div class="line" id="line-practice"></div>
+    </div>
+    <div class="block-content">
+      <div class="block-tag">ACTIVE ── 2h</div>
+      <div class="block-label">練習</div>
+      <div class="block-psych">身体パフォーマンスに全集中。余計な思考を排除。</div>
+      <div class="block-actions" id="actions-practice">
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'practice',0)">全力投入</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'practice',1)">水分補給</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'practice',2)">終了確認</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PHASE: FREE -->
+<div class="phase-header">// PHASE 03 ── FREE WINDOW</div>
+<div class="timeline">
+
+  <div class="block phase-free" data-phase="free">
+    <div class="block-time">14:00</div>
+    <div class="block-line">
+      <div class="dot pending" id="dot-free"></div>
+      <div class="line" id="line-free"></div>
+    </div>
+    <div class="block-content">
+      <div class="block-tag">FREE ── 2h35m</div>
+      <div class="block-label">自由時間</div>
+      <div class="block-psych">練習後の回復フェーズ。副交感神経優位で食事・休息を優先。</div>
+      <div class="block-actions" id="actions-free">
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'free',0)">食事摂取</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'free',1)">短時間休息</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'free',2)">軽い活動</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="block phase-free" data-phase="prep2">
+    <div class="block-time">16:35</div>
+    <div class="block-line">
+      <div class="dot pending" id="dot-prep2"></div>
+      <div class="line" id="line-prep2"></div>
+    </div>
+    <div class="block-content">
+      <div class="block-tag">PREPARE</div>
+      <div class="block-label">バイト準備</div>
+      <div class="block-psych">モード切替の儀式。心理的に「仕事モード」へシフト。</div>
+      <div class="block-actions" id="actions-prep2">
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'prep2',0)">制服着用</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'prep2',1)">持物確認</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'prep2',2)">出発準備</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PHASE: WORK -->
+<div class="phase-header">// PHASE 04 ── WORK</div>
+<div class="timeline">
+
+  <div class="block phase-work" data-phase="work">
+    <div class="block-time">17:00</div>
+    <div class="block-line">
+      <div class="dot pending" id="dot-work"></div>
+      <div class="line" id="line-work"></div>
+    </div>
+    <div class="block-content">
+      <div class="block-tag">WORK ── 4h30m</div>
+      <div class="block-label">バイト</div>
+      <div class="block-psych">持続的集中。疲労は蓄積するが終了時間が確定しているため心理的安全性は高い。</div>
+      <div class="block-actions" id="actions-work">
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'work',0)">時間通り着</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'work',1)">業務集中</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'work',2)">21:30退勤</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PHASE: NIGHT -->
+<div class="phase-header">// PHASE 05 ── NIGHT RITUAL</div>
+<div class="timeline">
+
+  <div class="block phase-night" data-phase="candle">
+    <div class="block-time">21:30</div>
+    <div class="block-line">
+      <div class="dot pending" id="dot-candle"></div>
+      <div class="line line-end" id="line-candle"></div>
+    </div>
+    <div class="block-content">
+      <div class="block-tag">RITUAL</div>
+      <div class="block-label">🕯️ キャンドルタイム</div>
+      <div class="block-psych">青色光遮断＋揺らぎ光でメラトニン分泌を促進。1日の終端を明示的に設計する。</div>
+      <div class="block-actions" id="actions-candle">
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'candle',0)">照明を落とす</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'candle',1)">スマホ断ち</span>
+        <span class="action-pill pending-pill" onclick="toggleAction(this,'candle',2); enterCandle()">キャンドル点火</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SAVE BAR -->
+<div class="save-bar">
+  <button class="btn primary" onclick="saveState()">// SAVE</button>
+  <button class="btn" onclick="autoDetectPhase()">// SYNC NOW</button>
+  <button class="btn danger" onclick="resetState()">// RESET</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PHASES = ['morning','prep1','depart','practice','free','prep2','work','candle'];
+
+// Phase time ranges [start_min, end_min] from midnight
+const PHASE_TIMES = {
+  morning: [0, 645],      // ~10:45
+  prep1:   [645, 670],    // 10:45-11:10
+  depart:  [670, 720],    // 11:10-12:00
+  practice:[720, 840],    // 12:00-14:00
+  free:    [840, 995],    // 14:00-16:35
+  prep2:   [995, 1020],   // 16:35-17:00
+  work:    [1020, 1290],  // 17:00-21:30
+  candle:  [1290, 1440],  // 21:30+
+};
+
+const STORAGE_KEY = 'schedule_2026_06_21';
+
+let state = {
+  actions: {},
+  phaseOverrides: {} // manual done/active
+};
+
+function getNowMin() {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function getCurrentPhase() {
+  const nowMin = getNowMin();
+  for (const [phase, [start, end]] of Object.entries(PHASE_TIMES)) {
+    if (nowMin >= start && nowMin < end) return phase;
+  }
+  return 'candle';
+}
+
+function autoDetectPhase() {
+  const current = getCurrentPhase();
+  const idx = PHASES.indexOf(current);
+  PHASES.forEach((phase, i) => {
+    const dot = document.getElementById('dot-' + phase);
+    const line = document.getElementById('line-' + phase);
+    if (!dot) return;
+    dot.className = 'dot ' + (i < idx ? 'done' : i === idx ? 'active' : 'pending');
+    if (line) line.className = 'line ' + (i < idx ? 'done' : i === idx ? 'active' : '');
+    // time label color
+    const timeEl = document.getElementById('t-' + phase);
+    if (timeEl) timeEl.className = 'block-time' + (i === idx ? ' active' : '');
+  });
+  updateProgress();
+  showToast('// SYNCED ' + formatTime(new Date()));
+}
+
+function formatTime(d) {
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function toggleAction(el, phase, idx) {
+  if (!state.actions[phase]) state.actions[phase] = {};
+  const key = phase + '_' + idx;
+  const done = !state.actions[phase][idx];
+  state.actions[phase][idx] = done;
+  el.className = 'action-pill ' + (done ? 'done-pill' : 'pending-pill');
+  updateProgress();
+}
+
+function updateProgress() {
+  let total = 0, done = 0;
+  document.querySelectorAll('.action-pill').forEach(el => {
+    total++;
+    if (el.classList.contains('done-pill')) done++;
+  });
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('pctText').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function restoreActions() {
+  Object.entries(state.actions).forEach(([phase, actions]) => {
+    Object.entries(actions).forEach(([idx, done]) => {
+      const container = document.getElementById('actions-' + phase);
+      if (!container) return;
+      const pills = container.querySelectorAll('.action-pill');
+      if (pills[idx]) {
+        pills[idx].className = 'action-pill ' + (done ? 'done-pill' : 'pending-pill');
+      }
+    });
+  });
+  updateProgress();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    showToast('// SAVED');
+  } catch(e) {
+    showToast('// SAVE FAILED');
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      state = JSON.parse(raw);
+      restoreActions();
+    }
+  } catch(e) {}
+}
+
+function resetState() {
+  if (!confirm('リセット確認')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = { actions: {}, phaseOverrides: {} };
+  document.querySelectorAll('.action-pill').forEach(el => {
+    el.className = 'action-pill pending-pill';
+  });
+  document.querySelectorAll('.dot').forEach(el => {
+    el.className = 'dot pending';
+  });
+  document.querySelectorAll('.line').forEach(el => {
+    el.className = 'line';
+  });
+  updateProgress();
+  showToast('// RESET COMPLETE');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// CANDLE MODE
+function enterCandle() {
+  document.getElementById('candleOverlay').classList.add('show');
+  updateCandleTime();
+  candleInterval = setInterval(updateCandleTime, 1000);
+}
+function exitCandle() {
+  document.getElementById('candleOverlay').classList.remove('show');
+  clearInterval(candleInterval);
+}
+function updateCandleTime() {
+  document.getElementById('candleTime').textContent = formatTime(new Date());
+}
+let candleInterval = null;
+
+// INIT
+loadState();
+autoDetectPhase();
+// Auto sync every minute
+setInterval(autoDetectPhase, 60000);
+</script>
+</body>
+</html>
